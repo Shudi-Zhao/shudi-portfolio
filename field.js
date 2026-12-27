@@ -93,7 +93,7 @@ const build = {
     return o;
   },
   act() {
-    const o = blank(small ? 1.5 : 2.1, .75), ends = ['Paywall', 'Email', 'Push', 'Boardroom'];
+    const o = blank(small ? 1.5 : 2.1, .75), ends = ['Paywall', 'Email', 'Push', 'Reports'];
     const room = small ? 84 : 112, x0 = box.x, x1 = box.x + box.w - room, y0 = box.y + box.h / 2;
     const endY = k => box.y + box.h * (.1 + k * .8 / 3);
     const lane = [], off = [], width = [];
