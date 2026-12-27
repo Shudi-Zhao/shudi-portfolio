@@ -17,7 +17,7 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="../posts.css">
+<link rel="stylesheet" href="../posts.css?v=2">
 </head>
 <body class="post-page">
 <a class="skip" href="#article">Skip to article</a>
@@ -34,7 +34,7 @@
   <div class="post-head">
     <h1>Building an AI agent you can trust</h1>
     <p class="lead">It passed all 40 of my test questions. Then a question it had never seen got the wrong building.</p>
-    <p class="meta"><time datetime="2026-12">December 2026</time>, 7 minute read</p>
+    <p class="meta"><time datetime="2026-12">December 2026</time>, 8 minute read</p>
   </div>
   <aside class="toc" aria-label="In this post">
     <ol>
@@ -45,16 +45,17 @@
       <li><a href="#unseen">Hold some questions back</a></li>
       <li><a href="#judge">Use an AI judge, and test the judge</a></li>
       <li><a href="#live">Watch it after launch</a></li>
+      <li><a href="#stranger">Try it like a stranger</a></li>
       <li><a href="#limits">What I still would not claim</a></li>
-      <li><a href="#takeaways">If you remember five things</a></li>
+      <li><a href="#takeaways">If you remember six things</a></li>
     </ol>
   </aside>
   <article>
     <p>An AI agent can give a clear, confident answer with real numbers in it and still be wrong. A demo will not show you that. You find out by asking questions you already know the answers to, many times, and by watching what happens once people use it.</p>
-    <p>To work through this properly, I built the <a href="https://nyc-apartment-checker.streamlit.app">NYC Apartment Checker</a>. You give it an address and ask about heat, pests, violations or evictions, and it answers from public city records. This post is about how I tested it and what the tests caught. The <a href="https://github.com/Shudi-Zhao/nyc-apartment-checker">code and every result</a> are public.</p>
+    <p>To work through this properly, I built the <a href="https://nyc-apartment-checker.streamlit.app">NYC Apartment Checker</a>. You type an address or pick a building on the map, ask about heat, pests, violations or evictions, and it answers from public city records. This post is about how I tested it and what the tests caught. The <a href="https://github.com/Shudi-Zhao/nyc-apartment-checker">code and every result</a> are public.</p>
     <figure>
-      <a href="../images/reliable-agent/app.jpg"><img src="../images/reliable-agent/app.jpg" width="1273" height="864" loading="lazy" alt="The app answering a question about mice and bedbugs at 1410 Prospect Avenue, with counts, sources and the records behind the answer"></a>
-      <figcaption>Every answer gives its sources, the date of the data and what the records cannot show.</figcaption>
+      <a href="../images/reliable-agent/map.jpg"><img src="../images/reliable-agent/map.jpg" width="820" height="605" loading="lazy" alt="A map of New York City with a coloured dot for each building, red for open hazardous violations, orange for other open violations and grey for none"></a>
+      <figcaption>The <a href="https://nyc-apartment-checker.streamlit.app/map">map</a> covers more than 354,000 buildings. Click one to see its records, then ask about it.</figcaption>
     </figure>
 
     <h2 id="agent">What the agent does</h2>
@@ -65,6 +66,10 @@
       <li><strong>Skills.</strong> Short guides the agent loads only when a question needs one, such as how to compare two buildings fairly.</li>
       <li><strong>LangSmith.</strong> Records every step, runs the experiments and collects live scores.</li>
     </ul>
+    <figure>
+      <a href="../images/reliable-agent/answer.jpg"><img src="../images/reliable-agent/answer.jpg" width="820" height="480" loading="lazy" alt="The app answering a question about mice or roaches, with counts, sources and what the records cannot show"></a>
+      <figcaption>Every answer gives its sources, the date of the data and what the records cannot show.</figcaption>
+    </figure>
     <figure>
       <a href="../images/reliable-agent/trace.jpg"><img src="../images/reliable-agent/trace.jpg" width="1236" height="762" loading="lazy" alt="A LangSmith trace showing the agent loading the compare-buildings skill, finding two buildings and comparing them"></a>
       <figcaption>One question in LangSmith: load the guide, find both buildings, compare them, answer.</figcaption>
@@ -149,6 +154,11 @@ if tool == "get_building_history":
     </div>
     <p>The live app keeps going the same way. Every answer gets the code checks, and the judge reads a sample. A monitoring script I run scores finished conversations and warns me when errors, cost, speed or scores pass a limit.</p>
 
+    <h2 id="stranger">Try it like a stranger</h2>
+    <p>Not every problem is in the agent. After launch I typed in an address the way a visitor would, and the page asked “Which one do you mean?” above a button that could not be clicked. The lookup knew the reason: that house is not in the housing department’s building list, so there are no records to show. Nobody had told the page, or the chat. Now both say so.</p>
+    <p>The map had a quieter problem. Its first version drew the most serious buildings last, so their red dots covered everything else and the city looked mostly dangerous. Only about one building in eight has an open violation of the most serious kind. The dots are now drawn in mixed order. Every number behind the first map was correct, and the picture was still misleading.</p>
+    <p>No test on the agent’s answers would have caught either one. I had to use the page.</p>
+
     <h2 id="limits">What I still would not claim</h2>
     <ul>
       <li><strong>The held-back sets are small.</strong> An agent that is right about 85% of the time could still pass 20 out of 20.</li>
@@ -158,12 +168,13 @@ if tool == "get_building_history":
       <li><strong>Few complaints do not prove a building is safe.</strong> The agent has to say that too.</li>
     </ul>
 
-    <h2 id="takeaways">If you remember five things</h2>
+    <h2 id="takeaways">If you remember six things</h2>
     <ul>
       <li><strong>Get the right answers from somewhere other than the agent.</strong></li>
       <li><strong>Use code for facts and a model for judgment.</strong> Then test both.</li>
       <li><strong>Keep some questions hidden.</strong> A perfect score on familiar ones tells you little.</li>
       <li><strong>When a mistake matters, stop it in code.</strong> Do not only ask the model to be careful.</li>
+      <li><strong>Use it yourself, as a visitor would.</strong> A correct answer on a confusing page is still a bad product.</li>
       <li><strong>Turn every real failure into a test.</strong> That is how the agent gets better instead of just different.</li>
     </ul>
     <p>Building and testing all of this used a little over $3 of model credit, and a typical answer costs about a twentieth of a cent. I built it with Claude Code. The <a href="https://github.com/Shudi-Zhao/nyc-apartment-checker/blob/main/docs/build-log.md">build log</a> lists what went wrong along the way.</p>
