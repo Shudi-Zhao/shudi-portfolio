@@ -1,0 +1,76 @@
+.meta{font-size:15px;color:var(--soft)}
+
+/* list of posts */
+.posts-page #field{position:absolute}
+.posts-page main{min-height:100svh}
+.posts-page .pin{position:static;height:auto;min-height:100vh;min-height:100svh;padding-block:120px 80px}
+.posts-page h1{font-size:clamp(56px,8vw,120px)}
+.post-list{list-style:none;margin:clamp(40px,8vh,80px) 0 0;padding:0}
+.post-list li{border-top:1px solid var(--rule)}
+.post-list li:last-child{border-bottom:1px solid var(--rule)}
+.post-list a{display:block;padding:26px 0 28px;text-decoration:none}
+.post-list h2{font-size:clamp(23px,2vw,30px);line-height:1.18;letter-spacing:-.022em}
+.post-list a:hover h2{text-decoration:underline;text-decoration-color:var(--dot);text-decoration-thickness:2px}
+.copy .post-list p{margin-top:12px}
+.copy .post-list .meta{font-size:15px}
+
+/* one post */
+.post-page>header::before{opacity:1}
+.post-page main{padding:clamp(120px,19vh,190px) var(--gutter) 0;display:grid;grid-template-columns:minmax(0,300px) minmax(0,700px) minmax(0,1fr);gap:0 clamp(40px,7vw,120px)}
+.post-head{grid-column:1/-1;max-width:1050px;margin-bottom:clamp(56px,10vh,110px)}
+.post-head h1{font-size:clamp(38px,5.6vw,84px)}
+.post-head .lead{margin:28px 0 14px;color:var(--soft);max-width:32em}
+.toc{position:sticky;top:110px;align-self:start;font-size:15px;line-height:1.35}
+.toc ol{list-style:none;margin:0;padding:0 0 0 26px;position:relative}
+.toc ol::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:1px;background:var(--ink);opacity:.45}
+.toc a{display:block;padding:8px 0;color:var(--soft);text-decoration:none}
+.toc a:hover,.toc a[aria-current]{color:var(--ink)}
+.toc i{position:absolute;left:-1px;top:10px;width:13px;height:13px;border-radius:50%;background:var(--dot);transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+article{overflow-wrap:break-word}
+article>p,article>ul{margin:0 0 1.15em}
+article ul{padding-left:1.15em}
+article li{margin-bottom:.6em;padding-left:.25em}
+article li::marker{color:var(--dot)}
+article h2{font-size:clamp(28px,2.9vw,40px);line-height:1.1;margin:2em 0 .6em;scroll-margin-top:90px}
+article h3{font-size:21px;font-weight:600;letter-spacing:-.012em;margin:1.7em 0 .7em}
+article :is(strong,b){font-weight:650}
+code{font:.88em/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{margin:1.6em 0;padding:24px 26px;overflow-x:auto;border-radius:14px;background:#17143a;color:#f1f0f7}
+pre code{font-size:14.5px}
+pre i{font-style:normal;color:#b0acd0}
+.table{overflow-x:auto;margin:1.6em 0}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4}
+th,td{text-align:left;vertical-align:top;padding:14px 20px 14px 0;border-bottom:1px solid var(--rule)}
+th{font-weight:600}
+thead th{font-weight:400;font-size:15px;color:var(--soft)}
+
+/* the architecture, with one event falling through it */
+.stack{position:relative;margin:2em 0 1em;padding-left:38px}
+.stack::before{content:"";position:absolute;left:8px;top:28px;bottom:28px;width:1px;background:var(--ink);opacity:.45}
+.stack::after{content:"";position:absolute;left:1px;top:22px;width:15px;height:15px;border-radius:50%;background:var(--dot);animation:fall 9s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes fall{0%{top:22px;opacity:0}5%{opacity:1}92%{opacity:1}100%{top:calc(100% - 37px);opacity:0}}
+.stack>div{padding:18px 0;border-bottom:1px solid var(--rule)}
+.stack>div:last-child{border:0}
+.stack h3{margin:0 0 4px;font-size:19px}
+.stack p{color:var(--soft);font-size:16px;line-height:1.45}
+.stack b{color:var(--ink)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+
+.post-foot{grid-column:1/-1;margin:clamp(72px,14vh,140px) calc(var(--gutter)*-1) 0;padding:clamp(48px,9vh,90px) var(--gutter);background:var(--dot);color:#17143a}
+.post-foot p:first-child{font-size:clamp(32px,4.6vw,68px);letter-spacing:-.035em;line-height:1.04;font-weight:500}
+.post-foot .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:30px}
+.post-foot :focus-visible{outline-color:#17143a}
+
+@media(max-width:1000px){
+  .post-page main{grid-template-columns:minmax(0,1fr)}
+  .toc{display:none}
+  article{max-width:700px}
+}
+@media(max-width:800px){
+  .posts-page .pin{display:block;padding-top:calc(38svh + 116px)}
+  .post-page main{padding-top:110px}
+  pre{margin-inline:calc(var(--gutter)*-1);border-radius:0;padding:22px var(--gutter)}
+  pre code{font-size:13.5px}
+  .table table{min-width:520px}
+}
+@media(prefers-reduced-motion:reduce){.stack::after{animation:none}.toc i{transition:none}}

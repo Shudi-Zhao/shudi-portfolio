@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Posts, Shudi Zhao</title>
+<meta name="description" content="Shudi Zhao writes about customer data, machine learning and what it takes to get both into production.">
+<meta property="og:title" content="Posts, Shudi Zhao">
+<meta property="og:description" content="Shudi Zhao writes about customer data, machine learning and what it takes to get both into production.">
+<meta name="theme-color" content="#e8e7ef">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="posts.css">
+</head>
+<body class="posts-page">
+<a class="skip" href="#posts">Skip to posts</a>
+<canvas id="field" aria-hidden="true"></canvas>
+<header>
+  <a class="name" href="index.html">Shudi Zhao</a>
+  <nav aria-label="Sections">
+    <a href="index.html#experience">Experience</a>
+    <a href="skills.html">Tools</a>
+    <a href="posts.html" aria-current="page">Posts</a>
+    <a href="index.html#contact">Contact</a>
+  </nav>
+</header>
+<main>
+  <section class="pin" data-shape="writing">
+    <div class="copy">
+      <h1>Posts</h1>
+      <p class="lead">What I learned building this, written down.</p>
+      <ul class="post-list" id="posts">
+        <!-- newest first: copy one <li> for each new post -->
+        <li><a href="posts/cdp-architecture.html">
+          <h2>Building a modern CDP architecture for subscription businesses</h2>
+          <p>How scattered clicks become one customer, one score and one well-timed message.</p>
+          <p class="meta"><time datetime="2026-06">June 2026</time>, 5 minute read</p>
+        </a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<script src="field.js" defer></script>
+</body>
+</html>

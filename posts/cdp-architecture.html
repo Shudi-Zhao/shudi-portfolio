@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Building a modern CDP architecture for subscription businesses, Shudi Zhao</title>
+<meta name="description" content="How to turn scattered customer events into one identity, one score and one well-timed message.">
+<meta property="og:title" content="Building a modern CDP architecture for subscription businesses, Shudi Zhao">
+<meta property="og:description" content="How to turn scattered customer events into one identity, one score and one well-timed message.">
+<meta name="theme-color" content="#e8e7ef">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../posts.css">
+</head>
+<body class="post-page">
+<a class="skip" href="#article">Skip to article</a>
+<header>
+  <a class="name" href="../index.html">Shudi Zhao</a>
+  <nav aria-label="Sections">
+    <a href="../index.html#experience">Experience</a>
+    <a href="../skills.html">Tools</a>
+    <a href="../posts.html" aria-current="page">Posts</a>
+    <a href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+<main id="article">
+  <div class="post-head">
+    <h1>Building a modern CDP architecture for subscription businesses</h1>
+    <p class="lead">How scattered clicks become one customer, one score and one well-timed message.</p>
+    <p class="meta"><time datetime="2026-06">June 2026</time>, 5 minute read</p>
+  </div>
+  <aside class="toc" aria-label="In this post">
+    <ol>
+      <li><a href="#overview">The whole system on one page</a></li>
+      <li><a href="#problem">The problem is identity</a></li>
+      <li><a href="#cdp">The CDP collects, joins and routes</a></li>
+      <li><a href="#warehouse">The warehouse holds the truth</a></li>
+      <li><a href="#models">Scores belong next to the data</a></li>
+      <li><a href="#reverse-etl">Reverse ETL puts scores to work</a></li>
+      <li><a href="#activation">Campaigns that respond to people</a></li>
+      <li><a href="#takeaways">If you remember four things</a></li>
+    </ol>
+  </aside>
+  <article>
+    <p>A subscription business hears from its customers all day: a trial starts, a payment fails, an email gets opened, an ad gets clicked. The trouble is that each signal lands in a different system, under a different ID. Every system can answer part of the question. None can answer the whole one: who is this person, and what should we do next?</p>
+    <p>I built this kind of stack at a subscription news company, first on mParticle and later on RudderStack. This post covers the architecture, the reasons behind each layer, and the tool choices you will face. It is written for data and analytics engineers who know SQL and the basics of a warehouse.</p>
+
+    <h2 id="overview">The whole system on one page</h2>
+    <p>Follow one event from top to bottom. The tools I have run in production are in bold.</p>
+    <div class="stack">
+      <div><h3>Sources</h3><p>Web, mobile app, email, billing, CRM, servers</p></div>
+      <div><h3>Customer data platform</h3><p><b>mParticle</b>, <b>RudderStack</b>, Segment, Tealium</p></div>
+      <div><h3>Warehouse</h3><p><b>Snowflake</b>, <b>BigQuery</b>, Redshift</p></div>
+      <div class="split">
+        <div><h3>Analytics</h3><p><b>Mixpanel</b>, <b>Superset</b>, Amplitude, Looker</p></div>
+        <div><h3>Models and scores</h3><p><b>Python</b>, dbt, Snowpark</p></div>
+      </div>
+      <div><h3>Reverse ETL</h3><p><b>RudderStack</b>, <b>mParticle CortexAI</b>, Census, Hightouch</p></div>
+      <div class="split">
+        <div><h3>Messages</h3><p><b>Braze</b>, Iterable, Klaviyo, Customer.io</p></div>
+        <div><h3>Ads</h3><p>Meta, Google, TikTok</p></div>
+      </div>
+    </div>
+
+    <h2 id="problem">The problem is identity</h2>
+    <p>Someone visits your pricing page, starts a trial, uses a feature, misses a payment and cancels. That touches at least five systems. Web analytics gives them one anonymous ID. The app gives them another. The CRM has their email, the ad platform has a cookie, and billing has its own number.</p>
+    <p>Until those are joined, the questions that matter most stay open:</p>
+    <ul>
+      <li>Which channels bring in the customers who stay the longest?</li>
+      <li>What does someone do in the month before they cancel?</li>
+      <li>Which trial users are close to paying, and what would move them?</li>
+    </ul>
+
+    <h2 id="cdp">The CDP collects, joins and routes</h2>
+    <p>A customer data platform is not a warehouse. It should not be where your history lives. It has three jobs at the front door:</p>
+    <ul>
+      <li><strong>Standardize.</strong> Every app and server sends events in one agreed format, so naming problems are caught before they reach the warehouse.</li>
+      <li><strong>Resolve identity.</strong> When an anonymous visitor signs up, their earlier activity is attached to their new user ID. When they log in on a phone, that device joins the same profile.</li>
+      <li><strong>Route.</strong> One clean event goes to the warehouse, the analytics tool and anywhere else that needs it.</li>
+    </ul>
+    <p>Here is identity resolution for one reader over a week:</p>
+    <pre tabindex="0"><code><i>-- Day 1: anonymous web visit</i>
+anonymous_id  "anon_abc123"
+
+<i>-- Day 3: signs up, and the earlier history is attached</i>
+user_id       "usr_789xyz"  =  anonymous_id "anon_abc123"
+
+<i>-- Day 5: installs the app</i>
+device_id     "ios_device_001"  =  user_id "usr_789xyz"
+
+<i>-- Day 7: CRM record matched by email</i>
+crm_id        "crm_55221"  =  user_id "usr_789xyz"</code></pre>
+    <h3>Choosing one</h3>
+    <div class="table"><table>
+      <thead><tr><th>Platform</th><th>Choose it for</th><th>Watch out for</th></tr></thead>
+      <tbody>
+        <tr><th>mParticle</th><td>Mobile-first products and complex identity rules</td><td>Higher cost, and real setup work</td></tr>
+        <tr><th>RudderStack</th><td>Engineering-led teams who build around the warehouse and want cost control</td><td>Identity takes more work to set up yourself</td></tr>
+        <tr><th>Segment</th><td>A fast start and a large catalog of integrations</td><td>Price at high event volume</td></tr>
+        <tr><th>Tealium</th><td>Large companies with strict consent and privacy needs</td><td>More complex to implement</td></tr>
+      </tbody>
+    </table></div>
+    <p>I have moved a company from the first to the second. It cut our CDP cost by 4x and gave us more control over tracking. The price was rebuilding identity and checking every downstream connection again.</p>
+
+    <h2 id="warehouse">The warehouse holds the truth</h2>
+    <p>Once identity is settled, everything lands in the warehouse. This is the Customer 360: one place to ask anything about any customer. In its simplest form it is three tables.</p>
+    <pre tabindex="0"><code><b>users</b>
+  user_id              <i>-- the resolved ID, used everywhere</i>
+  subscription_status  <i>-- trial, active, churned, paused</i>
+  plan_type
+  acquisition_channel
+
+<b>events</b>
+  user_id
+  event_name           <i>-- page_viewed, payment_failed</i>
+  properties           <i>-- semi-structured details</i>
+  received_at
+
+<b>ml_scores</b>
+  user_id
+  churn_probability    <i>-- 0.0 to 1.0</i>
+  ltv_bucket           <i>-- low, mid, high, champion</i>
+  engagement_score     <i>-- 0 to 100</i>
+  scored_at</code></pre>
+    <p>Snowflake suits this well. Heavy analysis does not slow down loading, event properties can be queried without changing the schema, and Python can run next to the data.</p>
+    <p>Analytics tools read from this system, but they are never the source of truth. That way you can replace one without losing your history.</p>
+
+    <h2 id="models">Scores belong next to the data</h2>
+    <p>With behavior, billing and engagement joined on one ID, the warehouse is the natural place to build model features. For churn, useful candidates look like this:</p>
+    <pre tabindex="0"><code>days_since_last_visit
+sessions_trend         <i>-- this month against last month</i>
+payment_failures_30d
+email_open_rate_30d
+plan_downgrades
+subscription_age_days</code></pre>
+    <p>The model writes its output back to <code>ml_scores</code> on a schedule. From then on a score is just another column. Analysts can chart it, data scientists can check it for drift, and the next layer can send it somewhere useful.</p>
+    <p>Churn is one score among several. Propensity to subscribe tells you who to invite. Recency, frequency and value tell you who to look after.</p>
+
+    <h2 id="reverse-etl">Reverse ETL puts scores to work</h2>
+    <p>Without this layer, an analyst runs a query, exports a file and uploads it to the campaign tool by hand. The segment is out of date by the time anyone uses it.</p>
+    <p>Reverse ETL replaces that with a scheduled sync: run a query, match on the user ID, update the attributes.</p>
+    <pre tabindex="0"><code>SELECT user_id, churn_probability, ltv_bucket, engagement_score
+FROM   ml_scores
+WHERE  scored_at &gt;= DATEADD(hour, -25, CURRENT_TIMESTAMP())
+
+<i>-- destination: Braze, matched on external_id = user_id</i></code></pre>
+    <p>I did this with mParticle CortexAI first, then with RudderStack. Census and Hightouch are dedicated tools for the same job. If your CDP already does it well, you may not need another vendor.</p>
+
+    <h2 id="activation">Campaigns that respond to people</h2>
+    <p>When scores arrive in Braze as user attributes, marketing can stop writing rules like “has not logged in for 14 days” and start with what is likely to happen next.</p>
+    <div class="table"><table>
+      <thead><tr><th>Segment</th><th>Rule</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><th>Valuable and leaving</th><td>Churn at 0.70 or above, high value</td><td>Priority retention offer</td></tr>
+        <tr><th>Ready to pay</th><td>On trial, engagement at 70 or above</td><td>Invitation to subscribe</td></tr>
+        <tr><th>Gone quiet</th><td>Engagement at 20 or below</td><td>Win-back series, or let them go</td></tr>
+      </tbody>
+    </table></div>
+    <p>The thresholds are examples. Yours should come from testing. When someone becomes active again, the next sync moves them out of the win-back series without anyone touching it.</p>
+    <p>The same scores can improve paid acquisition. Instead of building a lookalike audience from every subscriber, you can build it from the ones your model says are most valuable. Server-side conversion events help too, since browsers and phones now block much of what a tracking pixel used to see.</p>
+
+    <h2 id="takeaways">If you remember four things</h2>
+    <ul>
+      <li><strong>Fix identity first.</strong> Every later layer depends on that one user ID.</li>
+      <li><strong>Keep the truth in the warehouse,</strong> not in the CDP or the campaign tool.</li>
+      <li><strong>Treat scores as data.</strong> Store them, test them and share them like any other column.</li>
+      <li><strong>Automate the last step.</strong> A score that never leaves the warehouse changes nothing.</li>
+    </ul>
+  </article>
+  <footer class="post-foot">
+    <p>Working on something like this?</p>
+    <p class="actions"><a class="button" href="https://www.linkedin.com/in/shudi-zhao/">LinkedIn</a>
+        <a class="text-link" href="https://github.com/Shudi-Zhao">GitHub</a> <a class="text-link" href="../posts.html">All posts</a></p>
+  </footer>
+</main>
+<script src="../post.js" defer></script>
+</body>
+</html>
