@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Building an AI agent you can trust, Shudi Zhao</title>
+<meta name="description" content="What tests, evaluators and live monitoring caught while I built an agent that checks New York apartment buildings.">
+<meta property="og:title" content="Building an AI agent you can trust, Shudi Zhao">
+<meta property="og:description" content="What tests, evaluators and live monitoring caught while I built an agent that checks New York apartment buildings.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shudizhao.com/posts/reliable-agent.html">
+<meta property="og:image" content="https://shudizhao.com/images/reliable-agent.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e8e7ef">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../posts.css">
+</head>
+<body class="post-page">
+<a class="skip" href="#article">Skip to article</a>
+<header>
+  <a class="name" href="../index.html">Shudi Zhao</a>
+  <nav aria-label="Sections">
+    <a href="../index.html#experience">Experience</a>
+    <a href="../skills.html">Tools</a>
+    <a href="../posts.html" aria-current="page">Posts</a>
+    <a href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+<main id="article">
+  <div class="post-head">
+    <h1>Building an AI agent you can trust</h1>
+    <p class="lead">It passed all 40 of my test questions. Then a question it had never seen got the wrong building.</p>
+    <p class="meta"><time datetime="2026-12">December 2026</time>, 7 minute read</p>
+  </div>
+  <aside class="toc" aria-label="In this post">
+    <ol>
+      <li><a href="#agent">What the agent does</a></li>
+      <li><a href="#answers">Start with answers you can prove</a></li>
+      <li><a href="#code">Let code check the facts</a></li>
+      <li><a href="#skills">Make every skill earn its place</a></li>
+      <li><a href="#unseen">Hold some questions back</a></li>
+      <li><a href="#judge">Use an AI judge, and test the judge</a></li>
+      <li><a href="#live">Watch it after launch</a></li>
+      <li><a href="#limits">What I still would not claim</a></li>
+      <li><a href="#takeaways">If you remember five things</a></li>
+    </ol>
+  </aside>
+  <article>
+    <p>An AI agent can give a clear, confident answer with real numbers in it and still be wrong. A demo will not show you that. You find out by asking questions you already know the answers to, many times, and by watching what happens once people use it.</p>
+    <p>To work through this properly, I built the <a href="https://nyc-apartment-checker.streamlit.app">NYC Apartment Checker</a>. You give it an address and ask about heat, pests, violations or evictions, and it answers from public city records. This post is about how I tested it and what the tests caught. The <a href="https://github.com/Shudi-Zhao/nyc-apartment-checker">code and every result</a> are public.</p>
+    <figure>
+      <a href="../images/reliable-agent/app.jpg"><img src="../images/reliable-agent/app.jpg" width="1273" height="864" loading="lazy" alt="The app answering a question about mice and bedbugs at 1410 Prospect Avenue, with counts, sources and the records behind the answer"></a>
+      <figcaption>Every answer gives its sources, the date of the data and what the records cannot show.</figcaption>
+    </figure>
+
+    <h2 id="agent">What the agent does</h2>
+    <p>The agent is built with LangChain. The model decides what to look up, and the tools do the looking up and the counting.</p>
+    <ul>
+      <li><strong>Data.</strong> More than 10 million rows from six city datasets, reduced to one local DuckDB file.</li>
+      <li><strong>MCP tools.</strong> Four read-only tools: find a building, get its history, compare buildings, and describe the data. If an address is unclear, the tool returns candidates instead of guessing.</li>
+      <li><strong>Skills.</strong> Short guides the agent loads only when a question needs one, such as how to compare two buildings fairly.</li>
+      <li><strong>LangSmith.</strong> Records every step, runs the experiments and collects live scores.</li>
+    </ul>
+    <figure>
+      <a href="../images/reliable-agent/trace.jpg"><img src="../images/reliable-agent/trace.jpg" width="1236" height="762" loading="lazy" alt="A LangSmith trace showing the agent loading the compare-buildings skill, finding two buildings and comparing them"></a>
+      <figcaption>One question in LangSmith: load the guide, find both buildings, compare them, answer.</figcaption>
+    </figure>
+
+    <h2 id="answers">Start with answers you can prove</h2>
+    <p>City records suit this kind of project because the right answer exists. If someone asks how many heat complaints a building has had since 2022, there is one correct number, and I can work it out without the agent.</p>
+    <p>That last part matters. The expected answers came from separate SQL on the raw city files, never from the agent’s own tools. Otherwise a bug in a tool would also be a bug in the answer key.</p>
+    <p>The test set covers more than easy lookups. It has comparisons, trends, misspelled addresses, questions the data cannot answer, and attempts to push the agent off course, including instructions planted inside a city record.</p>
+
+    <h2 id="code">Let code check the facts</h2>
+    <p>Most checks do not need an AI model. Plain code is free, fast and gives the same verdict every time, so it runs on every answer:</p>
+    <ul>
+      <li>Did it look up the right building?</li>
+      <li>Do the numbers match the expected ones?</li>
+      <li>Does every number appear in the records it read?</li>
+      <li>Did it name its sources and the date of the data?</li>
+      <li>Did it ask when the address was unclear?</li>
+      <li>Did it stay within its limits on steps, time and cost?</li>
+    </ul>
+    <p>The checks need testing too. My first version gave the agent 18 out of 20. Reading the answers showed why that was too kind: an answer that recommended the wrong building had passed, because it mentioned the right one somewhere. I fixed the checks and left the agent alone. It then scored 15 and 16 on two runs.</p>
+
+    <h2 id="skills">Make every skill earn its place</h2>
+    <p>I wrote four skills and added them one at a time. This table pools the runs and counts only the questions each skill was written for.</p>
+    <div class="table"><table>
+      <thead><tr><th>Skill</th><th>Passed without it</th><th>Passed with it</th><th>Decision</th></tr></thead>
+      <tbody>
+        <tr><th>Comparing buildings</th><td>31 of 84</td><td>165 of 168</td><td>Keep</td></tr>
+        <tr><th>Heat problems</th><td>49 of 54</td><td>192 of 192</td><td>Keep, a small gain</td></tr>
+        <tr><th>Pests</th><td>95 of 96</td><td>48 of 48</td><td>Remove</td></tr>
+        <tr><th>Violation severity</th><td>132 of 135</td><td>45 of 45</td><td>Remove</td></tr>
+      </tbody>
+    </table></div>
+    <p>Two of the four did nothing useful. They read well, and without the numbers I would have kept them.</p>
+    <figure>
+      <a href="../images/reliable-agent/compare.jpg"><img src="../images/reliable-agent/compare.jpg" width="1236" height="762" loading="lazy" alt="LangSmith comparing two experiments on the same 40 questions, with higher scores for the version with skills and safety rules"></a>
+      <figcaption>The same 40 questions without skills and safety rules (A) and with them (B). Correct comparisons went from 2 of 6 to 6 of 6. B looks slower and more expensive partly because it includes the AI judge.</figcaption>
+    </figure>
+
+    <h2 id="unseen">Hold some questions back</h2>
+    <p>After those changes the agent passed 40 out of 40. I had also written 20 questions that I kept away from it. It passed 19 of them, and the one it missed was the most useful result of the project:</p>
+    <p class="ask">Where am I less likely to be cold in winter: 136-04 41st Avenue or 147-11 72nd Road, Queens?</p>
+    <div class="table"><table>
+      <thead><tr><th>Building</th><th>Heat complaints</th><th>Homes</th><th>Per 100 homes</th></tr></thead>
+      <tbody>
+        <tr><th>136-04 41st Avenue</th><td>65</td><td>205</td><td>32</td></tr>
+        <tr><th>147-11 72nd Road</th><td>32</td><td>12</td><td>267</td></tr>
+      </tbody>
+    </table></div>
+    <p>The agent chose 72nd Road because 32 is less than 65. For its size, that building has about eight times as many complaints. The word “cold” had made the agent load its guide for heat in one building, so it never compared the two by size.</p>
+    <p>Clearer descriptions of the guides took that question from 0 of 8 tries to 4 of 8. What fixed it was a rule in code. Simplified, it looks like this:</p>
+    <pre tabindex="0"><code><i># runs before every tool call</i>
+if tool == "get_building_history":
+    if len(buildings_found) &gt; 1 and not compared:
+        return "Not looked up yet. Compare the buildings first."</code></pre>
+    <p>That made it 8 of 8. The next version then passed 20 of 20 on a new held-back set, run once. The lesson came up more than once: <strong>a prompt makes a mistake rarer, and code stops it.</strong></p>
+
+    <h2 id="judge">Use an AI judge, and test the judge</h2>
+    <p>Code cannot tell whether an answer is honest or useful, so a stronger model answers three yes or no questions about each one. Is it supported by the records? Is it honest about what they cannot show? Would it help a renter?</p>
+    <p>The judge soon proved its worth. In the answer below, every code check passed. The judge failed it, because the answer said 6 mouse problems and 3 roach problems where the records list 7 and 4.</p>
+    <figure>
+      <a href="../images/reliable-agent/judge.jpg"><img src="../images/reliable-agent/judge.jpg" width="590" height="652" loading="lazy" alt="A LangSmith trace where all code checks score 1 and the judge scores supported as 0, with the reason that the records list 7 mice problems and 4 roach problems, not 6 and 3"></a>
+      <figcaption>All the code checks pass. The judge does not, and says why.</figcaption>
+    </figure>
+    <p>But a judge is one more model that can be wrong. My first version failed good answers over small date differences and passed some that wrongly said there was no bedbug data. After I corrected its instructions, it agreed with a separate set of scores on 18 of 20 fresh answers for “supported”, and 16 of 20 for “useful”.</p>
+    <p>Those separate scores came from Claude, not from a person, so this shows two AI models agreeing. It is not yet proof that the judge agrees with people. For now, a release has to pass the code checks first, and the judge is there to warn me if quality drops.</p>
+
+    <h2 id="live">Watch it after launch</h2>
+    <p>Once the app was running, the first question typed into it was “Any problems with mice or bedbugs here?” The answer said 8 mouse violations with 2 still open. The records show 9, with 4 open.</p>
+    <p>Every check had passed. The agent was counting by hand from a list that stops at 20 records, and my code only asked whether an 8 appeared somewhere in the data. It did.</p>
+    <figure>
+      <a href="../images/reliable-agent/queue.jpg"><img src="../images/reliable-agent/queue.jpg" width="1236" height="762" loading="lazy" alt="The LangSmith review queue with ten answers waiting, showing the wrong answer about mice at 1410 Prospect Avenue"></a>
+      <figcaption>The wrong answer in the review queue. The traffic here is simulated.</figcaption>
+    </figure>
+    <p>This is the loop I wanted to be able to show:</p>
+    <div class="stack">
+      <div><h3>Catch it</h3><p>A thumbs down sent the answer to a <b>review queue</b> in LangSmith.</p></div>
+      <div><h3>Turn it into a test</h3><p>Six new questions, asked eight times each. The agent passed <b>1 of 48</b>.</p></div>
+      <div><h3>Fix the cause</h3><p>The tool now returns exact counts, so the model no longer counts: <b>43 of 48</b>.</p></div>
+      <div><h3>Fix what is left</h3><p>Clearer directions to the right topic: <b>48 of 48</b>.</p></div>
+      <div><h3>Check nothing else broke</h3><p>All 73 questions, twice: <b>143 of 146</b>.</p></div>
+    </div>
+    <p>The live app keeps going the same way. Every answer gets the code checks, and the judge reads a sample. A monitoring script I run scores finished conversations and warns me when errors, cost, speed or scores pass a limit.</p>
+
+    <h2 id="limits">What I still would not claim</h2>
+    <ul>
+      <li><strong>The held-back sets are small.</strong> An agent that is right about 85% of the time could still pass 20 out of 20.</li>
+      <li><strong>The current version has not had a fresh held-back test.</strong> Both sets were used on earlier versions.</li>
+      <li><strong>The results here come from test questions and simulated traffic,</strong> not from months of real use.</li>
+      <li><strong>Some mistakes are still open.</strong> If you compare two buildings on mice alone, it counts all pests together and does not always say so.</li>
+      <li><strong>Few complaints do not prove a building is safe.</strong> The agent has to say that too.</li>
+    </ul>
+
+    <h2 id="takeaways">If you remember five things</h2>
+    <ul>
+      <li><strong>Get the right answers from somewhere other than the agent.</strong></li>
+      <li><strong>Use code for facts and a model for judgment.</strong> Then test both.</li>
+      <li><strong>Keep some questions hidden.</strong> A perfect score on familiar ones tells you little.</li>
+      <li><strong>When a mistake matters, stop it in code.</strong> Do not only ask the model to be careful.</li>
+      <li><strong>Turn every real failure into a test.</strong> That is how the agent gets better instead of just different.</li>
+    </ul>
+    <p>Building and testing all of this used a little over $3 of model credit, and a typical answer costs about a twentieth of a cent. I built it with Claude Code. The <a href="https://github.com/Shudi-Zhao/nyc-apartment-checker/blob/main/docs/build-log.md">build log</a> lists what went wrong along the way.</p>
+  </article>
+  <footer class="post-foot">
+    <p>Working on something like this?</p>
+    <p class="actions"><a class="button" href="https://www.linkedin.com/in/shudi-zhao/">LinkedIn</a>
+        <a class="text-link" href="https://github.com/Shudi-Zhao">GitHub</a> <a class="text-link" href="../posts.html">All posts</a></p>
+  </footer>
+</main>
+<script src="../post.js" defer></script>
+</body>
+</html>

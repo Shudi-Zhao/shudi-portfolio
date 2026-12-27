@@ -44,6 +44,12 @@ th,td{text-align:left;vertical-align:top;padding:14px 20px 14px 0;border-bottom:
 th{font-weight:600}
 thead th{font-weight:400;font-size:15px;color:var(--soft)}
 
+figure{margin:1.9em 0}
+figure a{display:block}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--rule)}
+figcaption{margin-top:12px;font-size:15px;line-height:1.45;color:var(--soft)}
+article .ask{padding-left:20px;border-left:3px solid var(--dot);font-size:21px;line-height:1.4}
+
 /* the architecture, with one event falling through it */
 .stack{position:relative;margin:2em 0 1em;padding-left:38px}
 .stack::before{content:"";position:absolute;left:8px;top:28px;bottom:28px;width:1px;background:var(--ink);opacity:.45}
