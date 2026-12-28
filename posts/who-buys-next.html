@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Who should be on this week’s list?, Shudi Zhao</title>
+<meta name="description" content="A purchase model beat a simple points score in all 8 final weeks. The points score still got most of the way, and the model’s scores drifted without retraining.">
+<meta property="og:title" content="Who should be on this week’s list?">
+<meta property="og:description" content="A purchase model beat a simple points score in all 8 final weeks. The points score still got most of the way, and the model’s scores drifted without retraining.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shudizhao.com/posts/who-buys-next.html">
+<meta property="og:image" content="https://shudizhao.com/images/who-buys-next.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e8e7ef">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../posts.css?v=2">
+</head>
+<body class="post-page">
+<a class="skip" href="#article">Skip to article</a>
+<header>
+  <a class="name" href="../index.html">Shudi Zhao</a>
+  <nav aria-label="Sections">
+    <a href="../index.html#experience">Experience</a>
+    <a href="../skills.html">Tools</a>
+    <a href="../posts.html" aria-current="page">Posts</a>
+    <a href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+<main id="article">
+  <div class="post-head">
+    <h1>Who should be on this week’s list?</h1>
+    <p class="lead">I ran a purchase model on a real store’s data, week after week. It beat the simple rule every time, but the simple rule was hard to beat.</p>
+    <p class="meta"><time datetime="2026-12">December 2026</time>, 5 minute read</p>
+  </div>
+  <aside class="toc" aria-label="In this post">
+    <ol>
+      <li><a href="#question">A short list and a lot of customers</a></li>
+      <li><a href="#setup">24 weeks, one list a week</a></li>
+      <li><a href="#result">The model won, and the simple rule came close</a></li>
+      <li><a href="#cart">Abandoned carts were a weak sign</a></li>
+      <li><a href="#wear">The list held up. The scores drifted.</a></li>
+      <li><a href="#mistake">The mistake a test caught</a></li>
+      <li><a href="#monday">What I would do on Monday morning</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#sources">Code and data</a></li>
+    </ol>
+  </aside>
+  <article>
+    <h2 id="question">A short list and a lot of customers</h2>
+    <p>Picture a store that can call, write to or send an offer to a small share of its customers each week. Someone has to decide who makes the list.</p>
+    <p>One option is a simple rule, like picking whoever visited last. Another is a model that scores how likely each person is to buy. Models cost more to build and look after, so I had three questions:</p>
+    <ul>
+      <li>Is a model better than a simple rule?</li>
+      <li>When it says 20%, do about 20% buy?</li>
+      <li>Does it get worse with time?</li>
+    </ul>
+    <p>The <a href="https://github.com/Shudi-Zhao/who-buys-next">code and every result</a> are public.</p>
+
+    <h2 id="setup">24 weeks, one list a week</h2>
+    <p>I used real shopping data published by Synerise, a marketing software company. It covers 24 weeks at one online store in 2022, with 2.3 million purchase records and 199 million page visits. The store is not named.</p>
+    <p>Every Thursday, I looked at customers who had searched, used the cart or bought in the past 28 days. There were about 630,000 to 840,000 of them. Each method picked 5%, and I counted how many of those bought in the next 14 days.</p>
+    <p>A method could only use what was known before that day began. The model could only learn from weeks whose 14 days were already over. I also locked away the last 8 weeks and <a href="https://github.com/Shudi-Zhao/who-buys-next/blob/main/docs/analysis-plan.md">wrote down what would count as a win</a> before opening them, once.</p>
+
+    <h2 id="result">The model won, and the simple rule came close</h2>
+    <figure>
+      <a href="../images/who-buys-next/methods.png"><img src="../images/who-buys-next/methods.png" width="1600" height="920" loading="lazy" alt="Bar chart of buyers per 1,000 customers on the list. LightGBM 256, logistic regression 252, points score 226, most recently active 121, added to cart and did not buy 89, random pick 41."></a>
+      <figcaption>My own summary of Synerise’s data, © 2025 by Synerise SA, shared under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</figcaption>
+    </figure>
+    <p>With a random list, 41 of every 1,000 customers bought. With the best model, LightGBM, 256 did. That is about one in four.</p>
+    <p>The strongest simple rule was a points score I made by hand: up to 3 points each for how recently someone was active, how many days they were active, and whether they had bought. It found 226.</p>
+    <p>So the model found 31 more buyers per 1,000 than the points score. The 95% interval runs from 30 to 32, and the model was ahead in all 8 weeks. But look at it the other way: <strong>three facts and some adding up got 86% of the model’s gain over a random list.</strong></p>
+
+    <h2 id="cart">Abandoned carts were a weak sign</h2>
+    <p>I expected people who left something in their cart to be close to buying. Picking them did beat a random list, but it found fewer buyers than simply taking whoever was active last.</p>
+    <p>In the earlier weeks, where I compared the clues, the strongest one by far was how long ago someone last bought. A recent buyer was a better bet than a full cart.</p>
+
+    <h2 id="wear">The list held up. The scores drifted.</h2>
+    <p>I ran the model three ways: trained once, retrained every week, and retrained only when its predictions were off by more than 10%.</p>
+    <p>For choosing people, it hardly mattered. Weekly retraining found about 1 more buyer per 1,000 than training once. That difference is real, but tiny.</p>
+    <p>For believing the scores, it mattered more.</p>
+    <figure>
+      <a href="../images/who-buys-next/wear.png"><img src="../images/who-buys-next/wear.png" width="1600" height="920" loading="lazy" alt="Line chart of actual buyers compared with predicted buyers over 8 weeks. In the first week, 11% more people bought than predicted. By the last week it was 24% more for the model trained once and 12% more for the one retrained weekly."></a>
+      <figcaption>Above zero means more people bought than the model predicted.</figcaption>
+    </figure>
+    <p>By the last week, 24% more people bought than the model trained once had predicted. Retraining cut that to 12%. Even then, the model fell behind in November, because it learns from weeks that are already over and people were buying more as Black Friday came closer.</p>
+    <p>Retraining only after an alarm needed 3 trainings instead of 8 and picked lists that were just as good, as far as I could measure.</p>
+
+    <h2 id="mistake">The mistake a test caught</h2>
+    <p>Before comparing anything, I tested my error ranges on made-up customers where I knew the right answer. A 95% range should hold the truth about 95% of the time. Mine held it 91% of the time.</p>
+    <p>I had treated each list as fixed. With slightly different customers, the cut-off for making the list would move too. I fixed it before looking at any method. Without that test, I would have sounded more certain than I had any right to be.</p>
+
+    <h2 id="monday">What I would do on Monday morning</h2>
+    <ul>
+      <li><strong>If there is no list today, start with a points score.</strong> It is easy to build and explain, and it gets most of the gain.</li>
+      <li><strong>Move to a model if 31 more buyers per 1,000 pays for looking after it.</strong> Keep the points score running next to it as a check.</li>
+      <li><strong>Compare predicted and actual buyers every week.</strong> Retrain when they drift apart.</li>
+      <li><strong>Leave some people off the list at random.</strong> It is the only way to learn whether contacting them changes anything.</li>
+    </ul>
+
+    <h2 id="limits">Limits</h2>
+    <p>The last point is the big one. This finds people who are likely to buy, and many of them would buy anyway. The data has no record of anyone being contacted, so I cannot say the list would bring in extra sales. <a href="email-uplift.html">My post on two emails</a> is about that question.</p>
+    <p>This is also one store and 8 final weeks, with Black Friday among them. And 72% of the people who bought in those weeks had not searched, used the cart or bought in the 28 days before, so no method here could have picked them.</p>
+
+    <h2 id="sources">Code and data</h2>
+    <ul>
+      <li><strong>Code:</strong> <a href="https://github.com/Shudi-Zhao/who-buys-next">who-buys-next on GitHub</a>, with the tests and a log of what went wrong along the way.</li>
+      <li><strong>Data:</strong> <a href="https://recsys.synerise.com/data-set">the Synerise dataset</a>, released for the RecSys Challenge 2025.</li>
+      <li><strong>Tools:</strong> Python, DuckDB, scikit-learn and LightGBM. I built it with Claude Code.</li>
+    </ul>
+  </article>
+  <footer class="post-foot">
+    <p>Working on something like this?</p>
+    <p class="actions"><a class="button" href="https://www.linkedin.com/in/shudi-zhao/">LinkedIn</a>
+        <a class="text-link" href="https://github.com/Shudi-Zhao">GitHub</a> <a class="text-link" href="../posts.html">All posts</a></p>
+  </footer>
+</main>
+<script src="../post.js" defer></script>
+</body>
+</html>
