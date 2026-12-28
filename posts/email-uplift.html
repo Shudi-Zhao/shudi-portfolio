@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two emails, 64,000 customers, and a model I decided not to recommend, Shudi Zhao</title>
+<meta name="description" content="Customers responded very differently to two emails. Choosing one for each person still did not clearly beat sending everyone the same one.">
+<meta property="og:title" content="Two emails, 64,000 customers, and a model I decided not to recommend">
+<meta property="og:description" content="Customers responded very differently to two emails. Choosing one for each person still did not clearly beat sending everyone the same one.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shudizhao.com/posts/email-uplift.html">
+<meta property="og:image" content="https://shudizhao.com/images/email-uplift.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e8e7ef">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../posts.css?v=2">
+</head>
+<body class="post-page">
+<a class="skip" href="#article">Skip to article</a>
+<header>
+  <a class="name" href="../index.html">Shudi Zhao</a>
+  <nav aria-label="Sections">
+    <a href="../index.html#experience">Experience</a>
+    <a href="../skills.html">Tools</a>
+    <a href="../posts.html" aria-current="page">Posts</a>
+    <a href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+<main id="article">
+  <div class="post-head">
+    <h1>Two emails, 64,000 customers, and a model I decided not to recommend</h1>
+    <p class="lead">Customers responded very differently to the two emails. Choosing one for each person still did not clearly beat sending everyone the same one.</p>
+    <p class="meta"><time datetime="2026-12">December 2026</time>, 5 minute read</p>
+  </div>
+  <aside class="toc" aria-label="In this post">
+    <ol>
+      <li><a href="#question">Who is worth emailing?</a></li>
+      <li><a href="#test">The test</a></li>
+      <li><a href="#case">The case for targeting looked strong</a></li>
+      <li><a href="#result">The result</a></li>
+      <li><a href="#data">Would more data have helped?</a></li>
+      <li><a href="#before">What I would check before building one</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#sources">Data and tools</a></li>
+    </ol>
+  </aside>
+  <article>
+    <h2 id="question">Who is worth emailing?</h2>
+    <p>Say a store wants to send a marketing email. Three customers are on the list.</p>
+    <ul>
+      <li><strong>Anna</strong> will come back anyway. The email changes nothing.</li>
+      <li><strong>Ben</strong> will come back only if the email arrives.</li>
+      <li><strong>Cara</strong> will not come back either way.</li>
+    </ul>
+    <p>Most marketing models look for people who are likely to act, so they pick Anna. The person worth emailing is Ben. Models that look for Ben are called uplift models, because they predict how much an email changes what someone does.</p>
+    <p>I wanted to know when that extra work pays off. So I built several uplift models and gave them a fair chance to lose.</p>
+
+    <h2 id="test">The test</h2>
+    <p>I used a public experiment from 2008, shared by Kevin Hillstrom. A retailer took 64,000 past customers and, at random, sent them an email about men’s products, an email about women’s products, or nothing. Then it recorded who visited the site over the next two weeks.</p>
+    <p>The random part matters. We can never see the same person both with and without the email. But when groups are picked at random, the difference between them shows what the email did.</p>
+    <p>I first measured the average effect of each email on all 64,000 customers. Then, before building any models, I locked away half of them. I compared five uplift models and several simple rules on the other half and wrote down what would count as a win. Only then did I score the locked half, once.</p>
+
+    <h2 id="case">The case for targeting looked strong</h2>
+    <p>In that final test, the women’s email brought 81 extra visits per 1,000 customers among people who had only bought women’s products. Among people who had only bought men’s products, it brought 13.</p>
+    <p>That looks like a clear reason to personalize. Now look at the men’s email.</p>
+    <figure>
+      <a href="../images/email-uplift/who-responds.png"><img src="../images/email-uplift/who-responds.png" width="1600" height="960" loading="lazy" alt="Dot chart of extra visits per 1,000 customers. The men’s email added 75 among men’s only buyers, 76 among women’s only buyers and 146 among people who bought both. The women’s email added 13, 81 and 76."></a>
+      <figcaption>The women’s email depended on what people had bought before. The men’s email worked for everyone.</figcaption>
+    </figure>
+    <p>It worked about as well for both groups: 75 and 76. For women’s buyers, the two emails were close to a tie. For everyone else, the men’s email was the better choice.</p>
+    <p>So customers really were different, but there was no large group that was clearly better off with the women’s email.</p>
+
+    <h2 id="result">The result</h2>
+    <p>In the final test, the uplift model brought 3.1 more visits per 1,000 customers than sending everyone the men’s email. The 95% interval runs from 2.3 fewer to 8.6 more.</p>
+    <p>That interval includes zero, so I cannot say the model is better. I also cannot say it is useless. A small gain could be real, and this test was too small to show it.</p>
+    <p>My recommendation would be to <strong>send everyone the men’s email</strong>. It is simple, there is no model to maintain, and there is no clear evidence yet that a model would earn back the work.</p>
+
+    <h2 id="data">Would more data have helped?</h2>
+    <p>To find out, I used a much larger public dataset: 14 million rows from advertising tests, released by Criteo. I trained models on 10,000 rows, then 30,000, and so on up to 3 million. Each was compared with the common approach of picking the people most likely to visit.</p>
+    <figure>
+      <a href="../images/email-uplift/sample-size.png"><img src="../images/email-uplift/sample-size.png" width="1800" height="1040" loading="lazy" alt="Two line charts of the share of extra visits captured, by rows of training data. When the ad reaches 30% of people, likely visitors stay near 92% and uplift models rise from about 72% to about 94%. When it reaches 10%, likely visitors stay near 64% and uplift models rise from about 53% to about 75%."></a>
+      <figcaption>My own summary of Criteo’s data, shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</figcaption>
+    </figure>
+    <p>The answer depended on how many people the ad could reach.</p>
+    <ul>
+      <li><strong>Reaching 30% of people:</strong> uplift never reliably won. Picking likely visitors already captured about 92% of the extra visits, even with only 10,000 rows of data.</li>
+      <li><strong>Reaching 10% of people:</strong> uplift did win, capturing about 75% of the extra visits against 64%. But it needed 100,000 to 300,000 rows to get ahead reliably.</li>
+    </ul>
+    <p>I had chosen 30% as the main test before seeing any results, so the 10% finding comes second. It also held up when I checked it another way.</p>
+    <p>With little data, uplift models were not just weaker. They were unpredictable. When reaching 30% of people, the simplest uplift model captured anywhere from 44% to 87% of the extra visits, depending only on which 10,000 rows it was trained on.</p>
+
+    <h2 id="before">What I would check before building one</h2>
+    <ul>
+      <li><strong>Does the best choice change from person to person?</strong> Different responses are not enough. If one option is best for nearly everyone, send that one.</li>
+      <li><strong>How many people can you reach?</strong> If you can reach most of the people who matter, choosing them perfectly adds little. Uplift helps when you have to be picky.</li>
+      <li><strong>Do you have enough data?</strong> An uplift model learns a difference between two groups, which is a much fainter signal than who visits. Work out the smallest gain you could detect before you start.</li>
+    </ul>
+
+    <h2 id="limits">Limits</h2>
+    <p>This is one retailer, two emails and two weeks, from 2008. I measured visits, because only 578 of the 64,000 customers bought something, too few to compare strategies on sales. Criteo changed the sampling in its data, so it can compare methods but cannot show how well the ads worked. The 100,000 row figure belongs to that data and is not a general rule.</p>
+
+    <h2 id="sources">Data and tools</h2>
+    <ul>
+      <li><strong>Email data:</strong> <a href="https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html">Kevin Hillstrom, MineThatData</a>.</li>
+      <li><strong>Ad data:</strong> <a href="https://huggingface.co/datasets/criteo/criteo-uplift">Criteo Uplift v2.1</a>, from Diemert, Betlei, Renaudin and Amini, “A Large Scale Benchmark for Uplift Modeling,” 2018.</li>
+      <li><strong>Tools:</strong> Python, scikit-learn, LightGBM and EconML. I built it with Claude Code.</li>
+    </ul>
+  </article>
+  <footer class="post-foot">
+    <p>Working on something like this?</p>
+    <p class="actions"><a class="button" href="https://www.linkedin.com/in/shudi-zhao/">LinkedIn</a>
+        <a class="text-link" href="https://github.com/Shudi-Zhao">GitHub</a> <a class="text-link" href="../posts.html">All posts</a></p>
+  </footer>
+</main>
+<script src="../post.js" defer></script>
+</body>
+</html>
