@@ -45,7 +45,7 @@
       <li><a href="#data">Would more data have helped?</a></li>
       <li><a href="#before">What I would check before building one</a></li>
       <li><a href="#limits">Limits</a></li>
-      <li><a href="#sources">Data and tools</a></li>
+      <li><a href="#sources">Code and data</a></li>
     </ol>
   </aside>
   <article>
@@ -57,12 +57,12 @@
       <li><strong>Cara</strong> will not come back either way.</li>
     </ul>
     <p>Most marketing models look for people who are likely to act, so they pick Anna. The person worth emailing is Ben. Models that look for Ben are called uplift models, because they predict how much an email changes what someone does.</p>
-    <p>I wanted to know when that extra work pays off. So I built several uplift models and gave them a fair chance to lose.</p>
+    <p>I wanted to know when that extra work pays off. So I built several uplift models and gave them a fair chance to lose. The <a href="https://github.com/Shudi-Zhao/campaign-uplift">code and every result</a> are public.</p>
 
     <h2 id="test">The test</h2>
     <p>I used a public experiment from 2008, shared by Kevin Hillstrom. A retailer took 64,000 past customers and, at random, sent them an email about men’s products, an email about women’s products, or nothing. Then it recorded who visited the site over the next two weeks.</p>
     <p>The random part matters. We can never see the same person both with and without the email. But when groups are picked at random, the difference between them shows what the email did.</p>
-    <p>I first measured the average effect of each email on all 64,000 customers. Then, before building any models, I locked away half of them. I compared five uplift models and several simple rules on the other half and wrote down what would count as a win. Only then did I score the locked half, once.</p>
+    <p>I first measured the average effect of each email on all 64,000 customers. Then, before building any models, I locked away half of them. I compared five uplift models and several simple rules on the other half and <a href="https://github.com/Shudi-Zhao/campaign-uplift/blob/main/docs/analysis-plan.md">wrote down what would count as a win</a>. Only then did I score the locked half, once.</p>
 
     <h2 id="case">The case for targeting looked strong</h2>
     <p>In that final test, the women’s email brought 81 extra visits per 1,000 customers among people who had only bought women’s products. Among people who had only bought men’s products, it brought 13.</p>
@@ -103,8 +103,9 @@
     <h2 id="limits">Limits</h2>
     <p>This is one retailer, two emails and two weeks, from 2008. I measured visits, because only 578 of the 64,000 customers bought something, too few to compare strategies on sales. Criteo changed the sampling in its data, so it can compare methods but cannot show how well the ads worked. The 100,000 row figure belongs to that data and is not a general rule.</p>
 
-    <h2 id="sources">Data and tools</h2>
+    <h2 id="sources">Code and data</h2>
     <ul>
+      <li><strong>Code:</strong> <a href="https://github.com/Shudi-Zhao/campaign-uplift">campaign-uplift on GitHub</a>, with the tests and a log of what went wrong along the way.</li>
       <li><strong>Email data:</strong> <a href="https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html">Kevin Hillstrom, MineThatData</a>.</li>
       <li><strong>Ad data:</strong> <a href="https://huggingface.co/datasets/criteo/criteo-uplift">Criteo Uplift v2.1</a>, from Diemert, Betlei, Renaudin and Amini, “A Large Scale Benchmark for Uplift Modeling,” 2018.</li>
       <li><strong>Tools:</strong> Python, scikit-learn, LightGBM and EconML. I built it with Claude Code.</li>
